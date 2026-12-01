@@ -16,3 +16,4 @@ jobs:
       - run: python verify_account_switching.py
       - run: python verify_current_release.py
       - run: python -m django test reviews --settings=config.settings
+      - run: python -m unittest tools.test_reuse -v

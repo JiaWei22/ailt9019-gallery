@@ -1,0 +1,131 @@
+{
+  "format": 1,
+  "assignment_seed": 2026,
+  "event": {
+    "title": "Fictional new course rehearsal",
+    "review_start": "2027-11-23T00:00:00+08:00",
+    "review_original_end": "2027-11-27T23:59:00+08:00",
+    "review_end": "2027-11-30T23:59:00+08:00",
+    "vote_start": "2027-11-23T00:00:00+08:00",
+    "vote_end": "2027-11-29T23:59:00+08:00",
+    "contact": "Teaching team — example only"
+  },
+  "students": [
+    {
+      "student_id": "SYN-001",
+      "reviewer_id": "R-SYN-01",
+      "name": "Example Student 1",
+      "email": "student1@example.org",
+      "group": "Group 1"
+    },
+    {
+      "student_id": "SYN-002",
+      "reviewer_id": "R-SYN-02",
+      "name": "Example Student 2",
+      "email": "student2@example.org",
+      "group": "Group 2"
+    },
+    {
+      "student_id": "SYN-003",
+      "reviewer_id": "R-SYN-03",
+      "name": "Example Student 3",
+      "email": "student3@example.org",
+      "group": "Group 3"
+    },
+    {
+      "student_id": "SYN-004",
+      "reviewer_id": "R-SYN-04",
+      "name": "Example Student 4",
+      "email": "student4@example.org",
+      "group": "Group 4"
+    },
+    {
+      "student_id": "SYN-005",
+      "reviewer_id": "R-SYN-05",
+      "name": "Example Student 5",
+      "email": "student5@example.org",
+      "group": "Group 5"
+    },
+    {
+      "student_id": "SYN-006",
+      "reviewer_id": "R-SYN-06",
+      "name": "Example Student 6",
+      "email": "student6@example.org",
+      "group": "Group 6"
+    }
+  ],
+  "projects": [
+    {
+      "group": "Group 1",
+      "title": "Fictional project 1",
+      "short_description": "Synthetic project for safe setup rehearsal.",
+      "description": "Group 1 demonstrates a fictional AI study tool. These are synthetic records and public video samples, not student work.",
+      "presentation_url": "https://youtu.be/aqz-KE-bpKQ",
+      "demo_url": "https://www.youtube.com/watch?v=M7lc1UVf-VE",
+      "project_url": "https://example.org/",
+      "repository_url": "",
+      "report_url": "",
+      "published": true
+    },
+    {
+      "group": "Group 2",
+      "title": "Fictional project 2",
+      "short_description": "Synthetic project for safe setup rehearsal.",
+      "description": "Group 2 demonstrates a fictional AI study tool. These are synthetic records and public video samples, not student work.",
+      "presentation_url": "https://youtu.be/aqz-KE-bpKQ",
+      "demo_url": "https://www.youtube.com/watch?v=M7lc1UVf-VE",
+      "project_url": "https://example.org/",
+      "repository_url": "",
+      "report_url": "",
+      "published": true
+    },
+    {
+      "group": "Group 3",
+      "title": "Fictional project 3",
+      "short_description": "Synthetic project for safe setup rehearsal.",
+      "description": "Group 3 demonstrates a fictional AI study tool. These are synthetic records and public video samples, not student work.",
+      "presentation_url": "https://youtu.be/aqz-KE-bpKQ",
+      "demo_url": "https://www.youtube.com/watch?v=M7lc1UVf-VE",
+      "project_url": "https://example.org/",
+      "repository_url": "",
+      "report_url": "",
+      "published": true
+    },
+    {
+      "group": "Group 4",
+      "title": "Fictional project 4",
+      "short_description": "Synthetic project for safe setup rehearsal.",
+      "description": "Group 4 demonstrates a fictional AI study tool. These are synthetic records and public video samples, not student work.",
+      "presentation_url": "https://youtu.be/aqz-KE-bpKQ",
+      "demo_url": "https://www.youtube.com/watch?v=M7lc1UVf-VE",
+      "project_url": "https://example.org/",
+      "repository_url": "",
+      "report_url": "",
+      "published": true
+    },
+    {
+      "group": "Group 5",
+      "title": "Fictional project 5",
+      "short_description": "Synthetic project for safe setup rehearsal.",
+      "description": "Group 5 demonstrates a fictional AI study tool. These are synthetic records and public video samples, not student work.",
+      "presentation_url": "https://youtu.be/aqz-KE-bpKQ",
+      "demo_url": "https://www.youtube.com/watch?v=M7lc1UVf-VE",
+      "project_url": "https://example.org/",
+      "repository_url": "",
+      "report_url": "",
+      "published": true
+    },
+    {
+      "group": "Group 6",
+      "title": "Fictional project 6",
+      "short_description": "Synthetic project for safe setup rehearsal.",
+      "description": "Group 6 demonstrates a fictional AI study tool. These are synthetic records and public video samples, not student work.",
+      "presentation_url": "https://youtu.be/aqz-KE-bpKQ",
+      "demo_url": "https://www.youtube.com/watch?v=M7lc1UVf-VE",
+      "project_url": "https://example.org/",
+      "repository_url": "",
+      "report_url": "",
+      "published": true
+    }
+  ]
+}

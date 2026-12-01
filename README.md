@@ -32,6 +32,7 @@ python verify_simplified_journey.py
 python verify_account_switching.py
 python verify_current_release.py
 python -m django test reviews --settings=config.settings
+python -m unittest tools.test_reuse -v
 ```
 
 These credentials are local demo accounts only. The default demo binds to loopback and ignores schedule limits. Run `python run_demo.py --late-window` to enforce a simulated original and extended Review deadline and test late submissions. Static assets are served locally with `DEBUG=False`.
@@ -39,3 +40,25 @@ These credentials are local demo accounts only. The default demo binds to loopba
 Staff project results: [/review-system/w13/manage/review-results/?event=1&view=projects](http://127.0.0.1:8084/review-system/w13/manage/review-results/?event=1&view=projects). The page exports scores, comments and history to Excel. Project peer scores remain separate from the reviewer's participation grade.
 
 See [REUSE.md](docs/REUSE.md) for the source map, production configuration, migration preconditions and continuation workflow. The old W5 application remains in `reviews/`, with synthetic regression fixtures. No real student roster, course submission, review, vote, database, credential or session is included. Production data must be restored separately from an authorized private backup.
+
+## Reuse and handoff toolkit
+
+Start with [HANDOFF.md](docs/HANDOFF.md) and [AGENTS.md](AGENTS.md). For the next
+course or operator, the repository also includes:
+
+- [New course setup](docs/NEW_COURSE.md): validate a manifest, generate private
+  credentials and initialize a fresh, closed course with three external tasks.
+- [Deployment](docs/DEPLOYMENT.md): Nginx, systemd and environment examples;
+  deployment requires a separately authorized server operation.
+- [Backup and restore](docs/BACKUP_RESTORE.md): consistent SQLite snapshots,
+  manifests and verification, restoring only to a new path.
+- [Results/export](docs/EXPORTS.md): explicitly roster-scoped, read-only JSON,
+  Excel with both comments/history, and vote-distribution charts.
+
+All commands run locally and refuse to overwrite previous outputs. Real course
+manifests, passwords, databases and exports belong in private storage, never this
+public repository. [CHANGELOG.md](CHANGELOG.md) and `VERSION` identify this release.
+
+The fixed reuse release is tagged **`v2026.12.01-reuse`**. To start from that
+version, use `git clone --branch v2026.12.01-reuse https://github.com/JiaWei22/ailt9019-gallery.git`.
+See [VALIDATION.md](docs/VALIDATION.md) for completed checks and their limits.

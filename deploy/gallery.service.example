@@ -1,0 +1,25 @@
+[Unit]
+Description=Gallery application (example; review paths before installation)
+After=network.target
+
+[Service]
+Type=simple
+User=gallery
+Group=gallery
+WorkingDirectory=/srv/gallery/app
+EnvironmentFile=/etc/gallery/gallery.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/srv/gallery/venv/bin/gunicorn --env DJANGO_SETTINGS_MODULE=school_settings config.wsgi:application --bind 127.0.0.1:8116 --workers 2 --access-logfile - --error-logfile -
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=60
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/gallery/state /srv/gallery/materials
+
+[Install]
+WantedBy=multi-user.target

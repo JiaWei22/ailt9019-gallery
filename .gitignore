@@ -19,3 +19,8 @@ backups/
 *.key
 *.log
 exports/
+*.sqlite
+*.sqlite-*
+*.db-*
+*credentials*.csv
+*credentials*.json

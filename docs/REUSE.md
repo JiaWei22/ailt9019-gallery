@@ -1,5 +1,8 @@
 # Continue development from this snapshot
 
+For the complete handoff, maintenance commands and known reuse constraints, start
+with [HANDOFF.md](HANDOFF.md). New courses use [NEW_COURSE.md](NEW_COURSE.md).
+
 This snapshot includes the production application source inspected on 1 December
 2026, the 2.5D exhibition, keyboard/floor/map movement, stable project codes,
 two-video project and review pages, five-criterion rubric v4 (2 points each),
@@ -65,7 +68,9 @@ from an authorized private backup, not from this Git repository.
 ## Deployment layout
 
 The sample `school_settings.py` reads `GALLERY_ROOT`, `GALLERY_ALLOWED_HOSTS` and
-a secret outside the repo. It defaults writes to disabled. Set a new service's
+a secret outside the repo. It defaults writes and the student entrance to disabled.
+Set `GALLERY_STUDENT_ACCESS=1` and `GALLERY_WRITES_ENABLED=1` for authorized use,
+then open/confirm the intended event and its date windows. Set a new service's
 environment explicitly; never replace a running school's settings with defaults.
 Keep the existing W5 service and its paths independent. The optional acceptance
 adapter expects acceptance event 2; the practice adapter expects event 3. Their

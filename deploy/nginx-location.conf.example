@@ -1,0 +1,21 @@
+# Include INSIDE the existing HTTPS server block. Do not replace other services.
+# Domain, TLS and port 80 redirect belong to the server owner's main config.
+location = /gallery-2026 {
+    return 301 /gallery-2026/;
+}
+location ^~ /gallery-2026/static/ {
+    alias /srv/gallery/static/;
+    autoindex off;
+    expires 1h;
+    add_header X-Content-Type-Options nosniff;
+}
+location /gallery-2026/ {
+    # No trailing slash/URI: preserve /gallery-2026/ for school_urls.py.
+    proxy_pass http://127.0.0.1:8116;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_read_timeout 60s;
+}
+# Never alias state/, secret, reports/, submissions/ or other private materials.
