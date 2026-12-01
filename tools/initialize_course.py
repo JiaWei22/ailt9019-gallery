@@ -1,5 +1,7 @@
 """Validate a private course manifest; optionally initialize a brand-new database."""
 import argparse
+import base64
+import binascii
 import csv
 import hashlib
 import json
@@ -60,13 +62,26 @@ def validate(data):
         for key, limit in [('student_id', 32), ('reviewer_id', 16), ('name', 128), ('group', 32)]:
             if not isinstance(s.get(key), str) or not s[key].strip() or len(s[key]) > limit or s[key] != s[key].strip():
                 raise ValueError('Invalid student field: ' + key)
+        if not re.fullmatch(r'R-[A-Z0-9]+(?:-[A-Z0-9]+)*', s['reviewer_id']):
+            raise ValueError('Reviewer IDs must start with R- and use uppercase letters/digits (optional internal hyphens)')
+        if s['student_id'].upper().startswith('R-'):
+            raise ValueError('Student IDs must not use the reserved R- login prefix')
         if s.get('email'):
             from django.core.validators import validate_email
             validate_email(s['email'])
         if 'password' in s:
             raise ValueError('Use a private password_hash for existing W5 credentials, never plaintext in the manifest')
-        if s.get('password_hash') and not re.fullmatch(r'pbkdf2_sha256\$[1-9][0-9]*\$[^$]+\$[A-Za-z0-9+/]+={0,2}', s['password_hash']):
-            raise ValueError('Unsupported password hash; see docs/NEW_COURSE.md')
+        if s.get('password_hash'):
+            value = s['password_hash']
+            if not isinstance(value, str) or len(value) > 128 or not re.fullmatch(r'pbkdf2_sha256\$[1-9][0-9]*\$[^$\s]+\$[A-Za-z0-9+/]+={0,2}', value):
+                raise ValueError('Unsupported password hash; see docs/NEW_COURSE.md')
+            try:
+                encoded = value.rsplit('$', 1)[1]
+                raw_digest = base64.b64decode(encoded, validate=True)
+                if len(raw_digest) != 32 or base64.b64encode(raw_digest).decode('ascii') != encoded:
+                    raise ValueError('Invalid PBKDF2 SHA-256 digest')
+            except (binascii.Error, ValueError) as exc:
+                raise ValueError('Malformed password hash; no database created') from exc
     # Login accepts both kinds of identifier; reject cross-student ambiguity.
     owners = {}
     for index, s in enumerate(students):

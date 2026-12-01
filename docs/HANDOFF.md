@@ -14,6 +14,7 @@ CHANGELOG.md for the maintenance toolkit added after the production snapshot.
 | Deploy a verified version | docs/DEPLOYMENT.md and deploy/ examples |
 | Back up or rehearse recovery | docs/BACKUP_RESTORE.md |
 | Produce final statistics/Excel | docs/EXPORTS.md |
+| Resume the same local test database / fix setup issues | docs/TROUBLESHOOTING.md |
 
 ## Known limits to account for
 
@@ -21,6 +22,8 @@ CHANGELOG.md for the maintenance toolkit added after the production snapshot.
   real students, projects, assignments, reviews, ballots or protected PDFs.
 - The standard demo creates a new synthetic database on every run. It deliberately
   ignores schedule limits unless `--late-window` is selected. It is not production.
+  Use `resume_demo.py --database ...` to retain an existing synthetic database;
+  that command always enforces its saved schedule and never seeds or migrates.
 - The deployment URL prefix is `/gallery-2026/`; the demo prefix is
   `/review-system/w13/`. Changing the production prefix requires a code/config
   review of URLConf, cookies, report links and proxy routes, not just an env edit.
@@ -61,3 +64,7 @@ No background monitoring or deployment is installed by the maintenance tools.
 Each export/backup is an explicit command. Keep real restore packages and keys in
 approved private storage, with a separate inventory identifying the matching
 source commit and tested recovery procedure.
+
+Use [PRIVATE_RECOVERY.example.json](PRIVATE_RECOVERY.example.json) as the empty
+inventory for that private package. Fill it outside GitHub. It is a checklist,
+not evidence that a real backup has been captured or restored.

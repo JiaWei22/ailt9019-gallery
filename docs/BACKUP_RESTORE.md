@@ -32,6 +32,11 @@ replacement of both backup and manifest; store their inventory separately.
 
 Keep these outside public GitHub, in approved access-controlled encrypted storage:
 
+Copy [PRIVATE_RECOVERY.example.json](PRIVATE_RECOVERY.example.json) to private
+storage as an inventory. Fill the actual references and verification results
+there; never commit the completed inventory. Its default status explicitly says
+that no backup is documented yet.
+
 1. Verified DB snapshot + manifest, source commit/tag and dependency lockfile.
 2. Protected `materials/reports`, submissions and any legacy W5 media required by
    the database; retain digest filenames. Include asset checksums and counts.

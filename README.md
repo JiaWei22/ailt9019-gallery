@@ -4,7 +4,7 @@ Reproducible snapshot updated from the production application on **1 December 20
 
 ## Run from a clean clone
 
-Requires Python 3.11+; verified with Python 3.12 and pinned dependencies.
+Use Python 3.12 with the pinned dependencies. CI also checks Python 3.11.
 
 ```sh
 git clone https://github.com/JiaWei22/ailt9019-gallery.git
@@ -23,6 +23,12 @@ Open the [course homepage](http://127.0.0.1:8084/review-system/w13/course/). Use
 | Staff | [/review-system/w13/manage/](http://127.0.0.1:8084/review-system/w13/manage/) | 654321 | Demo-Staff-2026 |
 
 Each run creates a separate SQLite database in `local_data/` and applies all migrations. `python run_demo.py --seed-only` prepares a database without starting the server. The sample data is generated from `demo/projects.json`. YouTube playback and thumbnails require internet access and depend on YouTube availability.
+
+To keep working with the same synthetic records, save the printed database path
+and use `python resume_demo.py --database PATH_FROM_PREVIOUS_RUN`. Resume keeps
+existing accounts, assignments, reviews, ballots and dates, enforces schedule
+checks, and never seeds or migrates. The path must be inside `local_data/`.
+See [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for examples and common setup issues.
 
 To check the student and Staff workflows on independent fixtures:
 
@@ -59,6 +65,8 @@ All commands run locally and refuse to overwrite previous outputs. Real course
 manifests, passwords, databases and exports belong in private storage, never this
 public repository. [CHANGELOG.md](CHANGELOG.md) and `VERSION` identify this release.
 
-The fixed reuse release is tagged **`v2026.12.01-reuse`**. To start from that
-version, use `git clone --branch v2026.12.01-reuse https://github.com/JiaWei22/ailt9019-gallery.git`.
+The latest fixed reuse release is tagged **`v2026.12.01-reuse.1`**. To start from that
+version, use `git clone --branch v2026.12.01-reuse.1 https://github.com/JiaWei22/ailt9019-gallery.git`,
+then `git switch -c next-course-work` before making new commits. The original
+`v2026.12.01-reuse` tag remains unchanged.
 See [VALIDATION.md](docs/VALIDATION.md) for completed checks and their limits.

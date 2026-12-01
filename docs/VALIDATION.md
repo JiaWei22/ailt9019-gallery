@@ -9,7 +9,7 @@ All databases and identities used here are synthetic, in new ignored local paths
 | `python verify_account_switching.py` | 28 checks passed |
 | `python verify_current_release.py` | 27 checks passed |
 | `python -m django test reviews --settings=config.settings` | 41 tests passed |
-| `python -m unittest tools.test_reuse -v` | 14 tests passed |
+| `python -m unittest tools.test_reuse -v` | 17 tests passed |
 
 The maintenance suite covers new-course preview/validation, three external
 assignments, separate random credentials, preserving an existing password hash,
@@ -19,6 +19,12 @@ late flags and comments/history, formula-like comments as text, refusal of a
 fourth active task or mismatched history, WAL backup of committed transactions,
 restore with every table compared, export equivalence after restore, checksum
 tampering and existing-path overwrite refusal.
+
+The follow-up audit also covers invalid login identifiers/corrupt password hashes
+being rejected before DB creation, resuming a saved synthetic database through a
+real loopback HTTP server, student login and static assets with schedule checks
+active, unchanged assignments/scores/votes/dates after restart, and refusing
+missing/outside/unmigrated databases. The CI matrix runs on Python 3.11 and 3.12.
 
 The application journeys cover the existing 2.5D/list routes, project details,
 Review/Vote/Staff behavior, login roles, versioned edits and legacy W5 regression.

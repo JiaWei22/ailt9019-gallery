@@ -32,11 +32,16 @@ students and projects with the authorized roster/materials. The manifest uses:
   vote_end, optional contact. Use ISO timestamps with explicit offsets such as
   `2027-11-27T23:59:00+08:00`. The example's dates are NOT course policy.
 - `students`: student_id, name, email, group, reviewer_id. All must be unique where
-  applicable. Never invent identity mappings for a real roster.
+  applicable. Reviewer IDs must use uppercase `R-...` with letters/digits and
+  optional internal hyphens. Student UIDs must not start with `R-`, which the
+  login parser reserves for reviewer codes. Never invent identity mappings for a
+  real roster. Invalid identifiers are rejected before a database is created.
 - Optional private `password_hash` retains an existing W5 PBKDF2 hash and its
   password. Obtain it only from an authorized private export. Plaintext passwords
   in the manifest are rejected. Omit it to generate a new individual password;
   generated credentials appear only in the private credentials CSV, not stdout.
+  Hash structure and digest length are validated; this cannot verify the unknown
+  original password itself. Preserve the entire authorized hash unchanged.
 - `projects`: group, title, description, short_description, published,
   presentation_url, demo_url, optional project_url/repository_url/report_url.
   List them in the intended stable exhibit-number order. Group 11 need not be A11:
@@ -57,6 +62,12 @@ POSTs; `GALLERY_STUDENT_ACCESS=1` enables the student entrance. Event opening an
 confirmation still control Review/Vote availability. Once the student entrance is
 enabled, published project pages can be viewed even while Review/Vote are closed.
 Use the separate isolated instance for pre-opening student tests.
+
+For local synthetic preview, `python resume_demo.py --database local_data/new-term.sqlite3`
+opens the already-created DB without regenerating anything. See
+[TROUBLESHOOTING.md](TROUBLESHOOTING.md) for creating a local Staff login. The
+initializer's closed state and example future dates remain in effect until you
+explicitly configure that synthetic event.
 
 The receipt stores allocation counts and the exact generated assignment plan.
 Archive it privately. Do NOT run the initializer to extend a deadline or add a

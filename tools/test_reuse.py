@@ -130,6 +130,72 @@ connection.close()
                       '--credentials', str(self.root/'another.csv'), '--receipt', str(self.root/'another.json'), success=False)
         self.assertEqual(digest(self.source), self.source_hash)
 
+    def test_initializer_rejects_unusable_ids_and_corrupt_hashes(self):
+        for changed in [{'reviewer_id':'r-new-01'}, {'reviewer_id':'NEW01'},
+                        {'student_id':'R-UID'},
+                        {'password_hash':'pbkdf2_sha256$1$salt$abc'},
+                        {'password_hash':'pbkdf2_sha256$1000$salt$'+('A'*44)}]:
+            data=json.loads(json.dumps(self.manifest));data['students'][0].update(changed)
+            with self.assertRaises(ValueError):validate(data)
+        data=json.loads(json.dumps(self.manifest));data['students'][0]['reviewer_id']='bad-id'
+        manifest=self.root/'bad-id.json';manifest.write_text(json.dumps(data))
+        target=self.root/'must-not-create.sqlite3'
+        self.run_tool('tools.initialize_course',str(manifest),'--create','--database',str(target),
+                      '--credentials',str(self.root/'bad-id-credentials.csv'),'--receipt',str(self.root/'bad-id-receipt.json'),success=False)
+        self.assertFalse(target.exists())
+
+    def test_resume_existing_database_over_real_loopback_http(self):
+        target=self.root/'resume.sqlite3';copy_database(self.source,target)
+        with self.credentials.open() as stream:person=next(csv.DictReader(stream))
+        code=r'''
+import sys,sqlite3,re,html,threading,http.cookiejar,urllib.request,urllib.parse
+from pathlib import Path
+from resume_demo import prepare
+from tools.sqlite_archive import digest
+db=Path(sys.argv[1]);before_hash=digest(db)
+def records():
+    with sqlite3.connect(db) as c:
+        return {t:c.execute('SELECT * FROM '+t+' ORDER BY id').fetchall() for t in
+                ('showcase_event','showcase_eventconfig','showcase_assignment','showcase_review','showcase_reviewhistory','showcase_ballot','reviews_student')}
+before=records();app=prepare(db)
+assert digest(db)==before_hash, 'startup must not migrate, seed or reset any records'
+from django.conf import settings
+assert settings.W13_DEMO_IGNORE_SCHEDULE is False
+assert settings.DEBUG is False
+from wsgiref.simple_server import make_server,WSGIRequestHandler
+class Quiet(WSGIRequestHandler):
+    def log_message(self,*args):pass
+with make_server('127.0.0.1',0,app,handler_class=Quiet) as server:
+    thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+    base='http://127.0.0.1:'+str(server.server_port)
+    opener=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    try:
+        page=opener.open(base+'/review-system/w13/login/',timeout=10).read().decode()
+        token=html.unescape(re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"',page).group(1))
+        response=opener.open(base+'/review-system/w13/login/',urllib.parse.urlencode({'account':sys.argv[2],'password':sys.argv[3],'csrfmiddlewaretoken':token}).encode(),timeout=10)
+        assert response.status==200 and response.url.endswith('/review-system/w13/')
+        assert b'3 / 3 completed' in opener.open(base+'/review-system/w13/reviews/?event=1',timeout=10).read()
+        assert opener.open(base+'/review-system/static/showcase/course/home.css',timeout=10).status==200
+        assert opener.open(base+'/review-system/static/showcase/course/campus.jpg',timeout=10).status==200
+    finally:
+        server.shutdown();thread.join(timeout=5)
+assert records()==before, 'login may add session/throttle rows but must retain course records and passwords'
+print('persistent local preview and static assets passed')
+'''
+        r=subprocess.run([sys.executable,'-c',code,str(target),person['reviewer_id'],person['password']],cwd=ROOT,text=True,capture_output=True)
+        self.assertEqual(r.returncode,0,r.stderr)
+
+    def test_resume_refuses_missing_outside_and_unmigrated_databases(self):
+        from resume_demo import preview_path
+        with self.assertRaises(FileNotFoundError):preview_path(self.root/'missing.sqlite3')
+        with self.assertRaises(ValueError):preview_path(ROOT/'README.md')
+        target=self.root/'unmigrated.sqlite3'
+        with sqlite3.connect(target) as db:db.execute('CREATE TABLE placeholder(value TEXT)')
+        before=digest(target)
+        r=subprocess.run([sys.executable,'resume_demo.py','--database',str(target)],cwd=ROOT,text=True,capture_output=True,timeout=15)
+        self.assertNotEqual(r.returncode,0);self.assertIn('never migrates automatically',r.stderr)
+        self.assertEqual(digest(target),before)
+
     def test_new_empty_course_exports_zero_and_retains_existing_hash(self):
         from django.contrib.auth.hashers import PBKDF2PasswordHasher
         data=json.loads(json.dumps(self.manifest))

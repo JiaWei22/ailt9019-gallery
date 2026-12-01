@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026.12.01-reuse.1
+
+- Follow-up audit fixed initializer acceptance of reviewer IDs that the login
+  parser cannot resolve, reserved-prefix UID collisions and malformed imported
+  password digests. Validation happens before database creation.
+- Added loopback-only persistent synthetic preview without re-seeding/migration;
+  preserves saved records and enforces the stored schedule.
+- Added troubleshooting, tag-to-development-branch instructions and an empty
+  private recovery inventory; completed inventories stay outside public GitHub.
+- Extended maintenance regression to 17 tests and CI to Python 3.11/3.12.
+- Previous release tag is retained; no school deployment or real data changes.
+
 ## 2026.12.01-reuse
 
 - Added project handoff, agent instructions, new-course initialization and

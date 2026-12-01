@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "status": "template_only_not_a_completed_backup",
+  "instructions": "Copy to approved private storage and fill there. Do not commit the completed inventory or secrets.",
+  "source_commit": null,
+  "source_tag": null,
+  "snapshot_time_hkt": null,
+  "formal_event_id": null,
+  "official_student_count": null,
+  "database_backup": {"private_location": null, "manifest_location": null, "sha256": null, "verified_at_hkt": null},
+  "materials": {"private_location": null, "file_checksum_manifest": null, "database_reference_check": null},
+  "roster": {"private_location": null, "formal_reviewer_allowlist": null, "sha256": null},
+  "configuration": {"private_location": null, "secret_recovery_reference_only": null},
+  "final_exports": {"private_location": null, "manifest_location": null},
+  "off_host_copy": {"private_location": null, "verified_at_hkt": null},
+  "restore_rehearsal": {"date_hkt": null, "isolated_location": null, "integrity_result": null, "assignment_comparison": null, "review_history_comparison": null, "vote_total_comparison": null, "login_and_material_check": null},
+  "notes": "Keep passwords, keys and full student data out of this inventory; record access-controlled references."
+}
