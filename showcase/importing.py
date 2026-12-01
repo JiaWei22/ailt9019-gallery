@@ -20,9 +20,9 @@ def prepare(event,text):
         raise ImportErrorDetail(f'Invalid CSV header: {exc}')
     if len(fields)!=len(set(fields)):raise ImportErrorDetail('Duplicate header names.')
     required={'team_key','title','description','youtube_url'}
-    allowed=required|{'project_id','short_description','project_url','demo_youtube_url','repository_url'}
+    allowed=required|{'project_id','short_description','project_url','demo_youtube_url','repository_url','report_url'}
     if not required.issubset(fields) or set(fields)-allowed:
-        raise ImportErrorDetail('Headers must include team_key,title,description,youtube_url; optional project_id,short_description,project_url,repository_url,demo_youtube_url.')
+        raise ImportErrorDetail('Headers must include team_key,title,description,youtube_url; optional project_id,short_description,project_url,repository_url,report_url,demo_youtube_url.')
     rows=[];errors=[];seen=set()
     try:
         for number,row in enumerate(reader,2):
@@ -47,6 +47,16 @@ def prepare(event,text):
                     try:URLValidator(schemes=['https'])(repository)
                     except ValidationError:raise ValueError('Repository URL must be a valid HTTPS URL.')
                     if len(repository)>200:raise ValueError('Repository URL exceeds 200 characters.')
+                report = row.get('report_url', '')
+                if report:
+                    try:
+                        from .private_reports import is_local_preview_report
+                        if not is_local_preview_report(report):
+                            URLValidator(schemes=['https'])(report)
+                    except ValidationError:
+                        raise ValueError('Report URL must be a valid HTTPS URL.')
+                    if len(report) > 2048:
+                        raise ValueError('Report URL exceeds 2048 characters.')
                 video=video_id(row['youtube_url']) if row['youtube_url'] else ''
                 project=None;details=None
                 supplied=row.get('project_id','')
@@ -61,6 +71,7 @@ def prepare(event,text):
                 if 'demo_youtube_url' in fields:values['demo_video']=video_id(row['demo_youtube_url']) if row['demo_youtube_url'] else ''
                 if 'short_description' in fields:values['short_description']=row['short_description']
                 if 'project_url' in fields:values['project_url']=url
+                if 'report_url' in fields: values['report_url'] = report
                 if 'repository_url' in fields:values['repository_url']=repository
                 if project:
                     from .content_policy import ensure_editable
@@ -68,7 +79,7 @@ def prepare(event,text):
                 previous=state_of(project,details) if project else None
                 changes=[]
                 for key,value in values.items():
-                    old=(getattr(details,key) if details else '') if key in ('project_url','repository_url') else getattr(project,key,'')
+                    old=(getattr(details,key) if details else '') if key in ('project_url','repository_url','report_url') else getattr(project,key,'')
                     if old!=value:changes.append({'field':key,'before':old,'after':value})
                 rows.append({'line':number,'team_id':team.pk,'team_name':team.name,'project_id':project.pk if project else None,
                              'values':values,'previous':previous,'changes':changes,'operation':'Update' if project else 'Create'})
@@ -94,11 +105,13 @@ def confirm(event,rows,token,actor):
         p=Project.objects.get(pk=row['project_id'],event=event) if row['project_id'] else Project(event=event,team_id=row['team_id'])
         previous_video=(p.video,p.demo_video)
         values=dict(row['values']);url=values.pop('project_url',None);repository=values.pop('repository_url',None)
+        report = values.pop('report_url', None)
         for key,value in values.items():setattr(p,key,value)
         p.save()
         details=ProjectDetails.objects.filter(project=p).first()
-        if details or url is not None or repository is not None:
+        if details or url is not None or repository is not None or report is not None:
             details=details or ProjectDetails(project=p)
+            if report is not None: details.report_url = report
             if url is not None:details.project_url=url
             if repository is not None:details.repository_url=repository
             from .materials import reset_changed_checks

@@ -47,6 +47,7 @@ class Project(models.Model):
     def material_warnings(self):
         details = getattr(self, 'projectdetails', None)
         warnings = []
+        if not details or not details.report_url: warnings.append('Missing final report')
         if not details or not details.repository_url: warnings.append('Missing repository link')
         for label, video, prefix in [('Presentation', self.video, 'presentation'), ('Demo', self.demo_video, 'demo')]:
             if not video: warnings.append('Missing ' + label + ' video')
@@ -74,6 +75,11 @@ class Assignment(models.Model):
     class Meta:
         constraints=[models.UniqueConstraint(fields=['reviewer','project'],name='w13_assignment')]
 class Review(models.Model):
+    first_submitted_at = models.DateTimeField(null=True, editable=False)
+    pre_extension_submitted_at = models.DateTimeField(null=True, editable=False)
+    is_late = models.BooleanField(default=False, editable=False)
+
+    rubric_version = models.PositiveSmallIntegerField(null=True, editable=False)
     assignment = models.OneToOneField(Assignment,on_delete=models.PROTECT)
     scores = models.JSONField()
     strength = models.TextField()
@@ -94,6 +100,7 @@ class Audit(models.Model):
 
 class EventConfig(models.Model):
     event = models.OneToOneField(Event, on_delete=models.PROTECT)
+    review_original_end = models.DateTimeField(null=True, blank=True, editable=False)
     review_start = models.DateTimeField(null=True, blank=True)
     review_end = models.DateTimeField(null=True, blank=True)
     vote_start = models.DateTimeField(null=True, blank=True)
@@ -124,6 +131,7 @@ class ProjectSubmission(models.Model):
 class ProjectDetails(models.Model):
     project = models.OneToOneField(Project, on_delete=models.PROTECT)
     project_url = models.URLField(blank=True)
+    report_url = models.URLField("Final report URL", max_length=2048, blank=True, help_text="HTTPS link to the final report. Grant read access to course students.")
     repository_url = models.URLField(blank=True)
     presentation_status = models.CharField(max_length=20, default='unchecked', choices=[('unchecked','Unchecked'),('playable','Playable'),('problem','Problem')])
     presentation_notes = models.TextField(blank=True)
@@ -153,3 +161,10 @@ class LoginBucket(models.Model):
     key = models.CharField(max_length=64, unique=True)
     attempts = models.PositiveIntegerField(default=0)
     expires = models.DateTimeField()
+
+class ReviewHistory(models.Model):
+    review = models.ForeignKey(Review, on_delete=models.PROTECT, related_name='history')
+    recorded_at = models.DateTimeField(auto_now_add=True)
+    saved_at = models.DateTimeField()
+    kind = models.CharField(max_length=32)
+    snapshot = models.JSONField()

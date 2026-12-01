@@ -9,7 +9,8 @@ urlpatterns += [path("manage/<str:kind>/<int:pk>/edit/",admin_views.edit,name="e
 urlpatterns += [path('manage/logout/',v.staff_logout,name='staff_logout')]
 urlpatterns += [path('vote/preview/',v.vote_preview,name='vote_preview')]
 
-from .student_submission import my_project
+from .student_submission import my_project, my_package
+urlpatterns += [path('my-project/submission/', my_package, name='my_package')]
 urlpatterns += [path('my-project/', my_project, name='my_project')]
 
 from . import information
@@ -33,3 +34,8 @@ from .course import asset as course_asset
 urlpatterns += [path('course/assets/<str:name>', course_asset, name='course_asset')]
 
 urlpatterns += [path('session-state/',v.session_state,name='session_state')]
+
+from .private_reports import course_report
+urlpatterns += [
+    path('reports/<int:event_id>/<int:group>/<slug:digest>.pdf', course_report, name='course_report'),
+]

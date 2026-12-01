@@ -28,7 +28,7 @@ admin=StaffAccount(username='journey-staff');admin.set_password('Journey-Staff-2
 s=Client();staff=Client();ok(s.get('/w13/reviews/').status_code==302,'anonymous student redirected')
 ok(s.post('/w13/login/',{'account':people[0].code,'password':'Journey-2026'}).status_code==302,'student login')
 ok(staff.post('/w13/manage/',{'username':'journey-staff','password':'Journey-Staff-2026'}).status_code==302,'staff login')
-ok(b'Submit on Moodle' in s.get('/w13/my-project/').content and s.post('/w13/my-project/',{}).status_code==403,'Moodle instructions; student direct publication forbidden')
+ok(b'My group' in s.get('/w13/my-project/').content and s.post('/w13/my-project/',{}).status_code==403,'Moodle instructions; student direct publication forbidden')
 fields=['team_key','title','description','youtube_url','demo_youtube_url','project_url','repository_url'];out=io.StringIO();w=csv.DictWriter(out,fieldnames=fields);w.writeheader()
 for n,i in enumerate(people):w.writerow(dict(team_key=i.student.team.name,title=f'Journey project {n+1}',description='Two-video workflow check',youtube_url='https://youtu.be/aqz-KE-bpKQ',demo_youtube_url='https://youtu.be/M7lc1UVf-VE',project_url='https://example.com/project',repository_url='https://github.com/IILKA/ailit9019-review-sys'))
 body={'event':e.pk,'action':'import','csv':out.getvalue()};r=staff.post('/w13/manage/',body);ok(r.status_code==200 and Project.objects.count()==0,'CSV preview has no writes')

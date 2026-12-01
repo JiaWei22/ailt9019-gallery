@@ -13,6 +13,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8084)
     parser.add_argument('--seed-only', action='store_true')
+    parser.add_argument('--late-window', action='store_true', help='Enforce an open late-review window for local testing')
     args = parser.parse_args()
     os.chdir(ROOT)
     data_dir = ROOT / 'local_data'
@@ -22,6 +23,9 @@ def main():
     os.environ['DJANGO_SETTINGS_MODULE'] = 'exhibition_local_settings'
     import django
     django.setup()
+    from django.conf import settings
+    if args.late_window:
+        settings.W13_DEMO_IGNORE_SCHEDULE = False
     from django.core.management import call_command
     from django.db import transaction
     from django.utils import timezone
@@ -35,7 +39,8 @@ def main():
     projects = json.loads((ROOT / 'demo/projects.json').read_text(encoding='utf-8'))
     with transaction.atomic():
         event = Event.objects.create(title='AILT9019 Project Exhibition', opened=True, deadline=now + timedelta(days=7))
-        EventConfig.objects.create(event=event, confirmed=True, review_start=now,
+        EventConfig.objects.create(event=event, confirmed=True, review_start=now - timedelta(days=2),
+                                   review_original_end=now - timedelta(days=1) if args.late_window else None,
                                    review_end=event.deadline, vote_start=now, vote_end=event.deadline)
         for number, row in enumerate(projects, 1):
             team = Team.objects.create(name=row['team_name'])
@@ -50,7 +55,7 @@ def main():
             student.set_login_password('123456')
             ReviewerIdentity.objects.create(student=student, code=f'R-DEMO-{number:02d}')
         staff = StaffAccount(username='654321')
-        staff.set_password('654321')
+        staff.set_password('Demo-Staff-2026')
         staff.save()
         plan = preview(event)
         confirm(event, plan['token'], 'demo seed')

@@ -1,0 +1,4 @@
+name,uid,email,group,reviewer_id,review_groups,password
+Andy,9905974000,demo.faculty@connect.hku.hk,A,R-AND1,B;C,AndyLab26
+Blair Example,9905974001,blair.example@connect.hku.hk,B,R-BLR1,A;C,BlairDemo26
+Casey Example,9905974002,casey.example@connect.hku.hk,C,R-CSY1,A;B,CaseyDemo26

@@ -24,7 +24,7 @@ STUDENTS = [
     ("A001", "Alex Chen", "Team A"),
     ("A002", "Blair Ng", "Team A"),
     ("A003", "Casey Wu", "Team A"),
-    ("9000000001", "Demo Reviewer", "Team A"),
+    ("DEMO-A004", "Morgan Example", "Team A"),
     ("B001", "Drew Patel", "Team B"),
     ("B002", "Eden Li", "Team B"),
     ("B003", "Fran Ho", "Team B"),
@@ -91,8 +91,8 @@ class Command(BaseCommand):
                 self._attach_proposal(event, teams[team_name], payload)
 
             for student_id, full_name, team_name in STUDENTS:
-                if student_id == "9000000001":
-                    email = "demo.reviewer@fixture.hku.hk"
+                if student_id == "DEMO-A004":
+                    email = "demo.faculty@connect.hku.hk"
                 else:
                     email = email_for(full_name)
                 student = Student.objects.create(
@@ -104,9 +104,9 @@ class Command(BaseCommand):
                 student.set_login_password("ailt9019")
 
             CourseStaff.objects.create(
-                uid="9000000003",
-                name="Demo Reviewer",
-                email="demo.reviewer@fixture.hku.hk",
+                uid="9905974054",
+                name="Morgan Example",
+                email="demo.faculty@connect.hku.hk",
                 registered=True,
             )
 
@@ -144,8 +144,8 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS("Demo data ready."))
         self.stdout.write("Student login: http://127.0.0.1:8000/login  (UID or Reviewer ID + password ailt9019)")
-        self.stdout.write("Teacher login:  http://127.0.0.1:8000/admin/login  (configure LEGACY_STAFF_PASSWORD before startup)")
-        self.stdout.write("Your student UID 9000000001 / demo.reviewer@fixture.hku.hk is already issued.")
+        self.stdout.write("Teacher login:  http://127.0.0.1:8000/admin/login  (password ailt9019@2026)")
+        self.stdout.write("Synthetic example student DEMO-A004 is already issued.")
         self.stdout.write("")
         self.stdout.write("Issued student accounts (password for all: ailt9019):")
         for identity in ReviewerIdentity.objects.select_related("student").order_by("student__student_id"):

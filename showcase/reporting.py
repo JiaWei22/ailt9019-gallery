@@ -5,14 +5,14 @@ from .assignment_plans import participants
 from .models import Assignment,Ballot,Project
 
 def progress(event):
-    people=list(participants(event))
+    people=list(participants(event).select_related('student__team'))
     counts={r['reviewer_id']:r for r in Assignment.objects.filter(project__event=event,active=True,project__published=True).values('reviewer_id').annotate(assigned=Count('pk'),completed=Count('review',filter=Q(review__isnull=False)))}
     voted=set(Ballot.objects.filter(event=event).values_list('reviewer_id',flat=True))
-    return [{'reviewer':p.code,'assigned':counts.get(p.pk,{}).get('assigned',0),
+    return [{'reviewer':p.code,'student_name':p.student.name or p.code,'home_group':p.student.team.name,'assigned':counts.get(p.pk,{}).get('assigned',0),
              'completed':counts.get(p.pk,{}).get('completed',0),'voted':p.pk in voted} for p in people]
 
 def vote_totals(event):
-    projects=list(Project.objects.filter(event=event).order_by('pk'))
+    projects=list(Project.objects.filter(event=event).select_related('team').order_by('pk'))
     counts=Counter();raw=Counter();by_id={p.pk:p for p in projects}
     for ballot in Ballot.objects.filter(event=event):
         for pk in set(ballot.choices):

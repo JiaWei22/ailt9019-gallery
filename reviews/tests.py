@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.core.files.base import ContentFile
 from django.test import TestCase
 from django.utils import timezone
@@ -79,7 +78,7 @@ class AssignmentTests(TestCase):
 class AuthTests(TestCase):
     def test_hku_email(self):
         self.assertTrue(is_hku_email("alex.chen@hku.hk"))
-        self.assertTrue(is_hku_email("demo.reviewer@fixture.hku.hk"))
+        self.assertTrue(is_hku_email("demo.faculty@connect.hku.hk"))
         self.assertFalse(is_hku_email("alex@gmail.com"))
 
     def test_otp_roundtrip(self):
@@ -95,22 +94,22 @@ class AuthTests(TestCase):
         team = Team.objects.create(name="Team A")
         Proposal.objects.create(event=_event(), team=team, title="P")
         student = Student.objects.create(
-            student_id="9000000001",
-            name="Demo Reviewer",
-            email="demo.reviewer@fixture.hku.hk",
+            student_id="990574000",
+            name="Morgan Example",
+            email="demo.faculty@connect.hku.hk",
             team=team,
         )
         student.set_login_password("Issued-OK")
         identity = ReviewerIdentity.objects.create(student=student, code="R-FAN1")
 
-        found, err = authenticate_student("9000000001", "Issued-OK")
+        found, err = authenticate_student("990574000", "Issued-OK")
         self.assertEqual(found, identity)
         self.assertEqual(err, "")
 
         found, err = authenticate_student("R-FAN1", "Issued-OK")
         self.assertEqual(found, identity)
 
-        found, err = authenticate_student("9000000001", "wrong")
+        found, err = authenticate_student("990574000", "wrong")
         self.assertIsNone(found)
         self.assertIn("Wrong account or password", err)
 
@@ -119,20 +118,20 @@ class AuthTests(TestCase):
         self.assertIn("Wrong account or password", err)
 
     def test_teacher_signup_needs_allowlist(self):
-        CourseStaff.objects.create(uid="9000000003", name="Demo Reviewer")
-        staff, err = check_staff_register("9000000003", "demo.reviewer@fixture.hku.hk")
+        CourseStaff.objects.create(uid="9905974054", name="Morgan Example")
+        staff, err = check_staff_register("9905974054", "demo.faculty@connect.hku.hk")
         self.assertIsNotNone(staff)
         self.assertEqual(err, "")
-        staff, err = check_staff_register("9000000001", "demo.reviewer@fixture.hku.hk")
+        staff, err = check_staff_register("990574000", "demo.faculty@connect.hku.hk")
         self.assertIsNone(staff)
         self.assertIn("course-staff list", err)
 
     def test_login_accepts_uid(self):
-        student = _team_student("Team A", "9000000001", "Demo Reviewer", "demo.reviewer@fixture.hku.hk")
+        student = _team_student("Team A", "990574000", "Morgan Example", "demo.faculty@connect.hku.hk")
         identity = ReviewerIdentity.objects.create(
             student=student, code="R-FAN1", activated_at=timezone.now()
         )
-        found, err = find_student_identity("9000000001")
+        found, err = find_student_identity("990574000")
         self.assertEqual(found, identity)
         self.assertEqual(err, "")
 
@@ -347,9 +346,9 @@ class StaffStatsTests(TestCase):
 class RosterImportTests(TestCase):
     def setUp(self):
         CourseStaff.objects.create(
-            uid="9000000003",
-            name="Demo Reviewer",
-            email="demo.reviewer@fixture.hku.hk",
+            uid="9905974054",
+            name="Morgan Example",
+            email="demo.faculty@connect.hku.hk",
             registered=True,
         )
 
@@ -365,9 +364,9 @@ class RosterImportTests(TestCase):
         from .roster import roster_rows
 
         self._import_sample()
-        andy = Student.objects.get(student_id="9000000002")
+        andy = Student.objects.get(student_id="9905974000")
         self.assertEqual(andy.name, "Andy")
-        self.assertEqual(andy.email, "demo.reviewer@fixture.hku.hk")
+        self.assertEqual(andy.email, "demo.faculty@connect.hku.hk")
         self.assertEqual(andy.team.name, "Group A")
         self.assertEqual(andy.identity.code, "R-AND1")
         self.assertFalse(andy.identity.is_activated)
@@ -379,17 +378,17 @@ class RosterImportTests(TestCase):
         }
         self.assertEqual(groups, {"Group B", "Group C"})
         rows = {row["student_id"]: row for row in roster_rows()}
-        self.assertEqual(rows["9000000002"]["status"], "issued")
-        self.assertEqual(rows["9000000002"]["assigned"], 2)
+        self.assertEqual(rows["9905974000"]["status"], "issued")
+        self.assertEqual(rows["9905974000"]["assigned"], 2)
 
     def test_password_login_activates_andy(self):
         self._import_sample()
         bad = self.client.post(
             "/login",
-            {"account": "9000000002", "password": "wrong"},
+            {"account": "9905974000", "password": "wrong"},
         )
         self.assertContains(bad, "Wrong account or password")
-        self.assertFalse(Student.objects.get(student_id="9000000002").identity.is_activated)
+        self.assertFalse(Student.objects.get(student_id="9905974000").identity.is_activated)
 
         done = self.client.post(
             "/login",
@@ -397,7 +396,7 @@ class RosterImportTests(TestCase):
         )
         self.assertEqual(done.status_code, 302)
         self.assertTrue(done["Location"].endswith("/events"))
-        andy = Student.objects.get(student_id="9000000002")
+        andy = Student.objects.get(student_id="9905974000")
         self.assertTrue(andy.identity.is_activated)
         self.assertEqual(andy.identity.code, "R-AND1")
         self.assertIsNotNone(andy.identity.last_login_at)
@@ -410,7 +409,7 @@ class RosterImportTests(TestCase):
         response = self.client.get("/admin/credentials")
         body = response.content.decode("utf-8")
         self.assertIn("AndyLab26", body)
-        self.assertIn("9000000002", body)
+        self.assertIn("9905974000", body)
         self.assertIn("R-AND1", body)
         self.assertIn("groups_to_review", body)
         self.assertIn("Group B", body)
@@ -425,7 +424,7 @@ class RosterImportTests(TestCase):
         self._import_sample()
         from .services import activate_reviewer
 
-        andy = Student.objects.get(student_id="9000000002")
+        andy = Student.objects.get(student_id="9905974000")
         identity = activate_reviewer(andy)
         assignment = identity.assignments.select_related("proposal__team").order_by(
             "proposal__team__name"
@@ -448,7 +447,7 @@ class RosterImportTests(TestCase):
         self.assertContains(page, "Andy")
         self.assertContains(page, "Logged in")
         self.assertContains(page, "1 / 2")
-        row = next(r for r in roster_rows() if r["student_id"] == "9000000002")
+        row = next(r for r in roster_rows() if r["student_id"] == "9905974000")
         self.assertEqual(row["submitted"], 1)
         self.assertTrue(any(task["done"] for task in row["tasks"]))
 
@@ -463,7 +462,7 @@ class RosterImportTests(TestCase):
                 {"roster": handle, "replace": "on"},
             )
         self.assertEqual(response.status_code, 302)
-        self.assertTrue(Student.objects.filter(student_id="9000000002").exists())
+        self.assertTrue(Student.objects.filter(student_id="9905974000").exists())
         board = self.client.get("/admin/")
         self.assertContains(board, "Andy")
         self.assertContains(board, "R-AND1")
@@ -471,7 +470,7 @@ class RosterImportTests(TestCase):
 
     def test_student_events_page_lists_w5(self):
         self._import_sample()
-        andy = Student.objects.get(student_id="9000000002")
+        andy = Student.objects.get(student_id="9905974000")
         session = self.client.session
         session["reviewer_pk"] = andy.identity.pk
         session.save()
@@ -496,9 +495,9 @@ class RosterImportTests(TestCase):
 class RosterAccountTests(TestCase):
     def setUp(self):
         CourseStaff.objects.create(
-            uid="9000000003",
-            name="Demo Reviewer",
-            email="demo.reviewer@fixture.hku.hk",
+            uid="9905974054",
+            name="Morgan Example",
+            email="demo.faculty@connect.hku.hk",
             registered=True,
         )
 
@@ -520,12 +519,12 @@ class RosterAccountTests(TestCase):
 
         result = add_student(
             name="Late Join",
-            uid="9000000008",
+            uid="9905974999",
             email="late@connect.hku.hk",
             group="D",
             password="LateJoin26",
         )
-        student = Student.objects.get(student_id="9000000008")
+        student = Student.objects.get(student_id="9905974999")
         self.assertEqual(student.team.name, "Group D")
         self.assertEqual(result["reviewer_id"], student.identity.code)
         self.assertTrue(student.check_login_password("LateJoin26"))
@@ -536,7 +535,7 @@ class RosterAccountTests(TestCase):
             "/admin/students/add",
             {
                 "name": "Sam Lee",
-                "uid": "9000000007",
+                "uid": "9905974888",
                 "email": "sam@connect.hku.hk",
                 "group": "D",
                 "password": "",
@@ -544,7 +543,7 @@ class RosterAccountTests(TestCase):
             },
         )
         self.assertEqual(page.status_code, 302)
-        sam = Student.objects.get(student_id="9000000007")
+        sam = Student.objects.get(student_id="9905974888")
         self.assertTrue(sam.issued_password)
         self.assertTrue(sam.identity.code.startswith("R-"))
         board = self.client.get("/admin/")
@@ -558,14 +557,14 @@ class RosterAccountTests(TestCase):
 
         add_student(
             name="First",
-            uid="9000000004",
+            uid="9905974111",
             email="first@connect.hku.hk",
             group="A",
         )
         with self.assertRaises(RosterError):
             add_student(
                 name="Second",
-                uid="9000000004",
+                uid="9905974111",
                 email="second@connect.hku.hk",
                 group="A",
             )
@@ -576,7 +575,7 @@ class RosterAccountTests(TestCase):
         team = Team.objects.create(name="Team A")
         result = add_student(
             name="Pat",
-            uid="9000000005",
+            uid="9905974222",
             email="pat@connect.hku.hk",
             group="Team A",
         )
@@ -588,7 +587,7 @@ class RosterAccountTests(TestCase):
 
     def test_staff_can_change_group_and_drop_own_review(self):
         self._import_sample()
-        andy = Student.objects.get(student_id="9000000002")
+        andy = Student.objects.get(student_id="9905974000")
         assignment_ids = list(andy.identity.assignments.values_list("pk", flat=True))
         self.assertEqual(andy.identity.assignments.count(), 2)
 
@@ -610,7 +609,7 @@ class RosterAccountTests(TestCase):
 
     def test_staff_can_reset_password(self):
         self._import_sample()
-        andy = Student.objects.get(student_id="9000000002")
+        andy = Student.objects.get(student_id="9905974000")
         self._staff()
         response = self.client.post(
             f"/admin/students/{andy.pk}/password",
@@ -636,7 +635,7 @@ class RosterAccountTests(TestCase):
 
     def test_staff_can_delete_one_student(self):
         self._import_sample()
-        andy = Student.objects.get(student_id="9000000002")
+        andy = Student.objects.get(student_id="9905974000")
         team = andy.team
         proposal = Proposal.objects.get(team=team)
         assignment = andy.identity.assignments.first()
@@ -654,7 +653,7 @@ class RosterAccountTests(TestCase):
         self._staff()
         response = self.client.post(f"/admin/students/{andy.pk}/delete")
         self.assertEqual(response.status_code, 302)
-        self.assertFalse(Student.objects.filter(student_id="9000000002").exists())
+        self.assertFalse(Student.objects.filter(student_id="9905974000").exists())
         self.assertFalse(ReviewerIdentity.objects.filter(code="R-AND1").exists())
         self.assertFalse(Review.objects.exists())
         self.assertTrue(Team.objects.filter(pk=team.pk).exists())
@@ -662,7 +661,7 @@ class RosterAccountTests(TestCase):
 
     def test_student_cannot_manage_accounts(self):
         self._import_sample()
-        andy = Student.objects.get(student_id="9000000002")
+        andy = Student.objects.get(student_id="9905974000")
         session = self.client.session
         session["reviewer_pk"] = andy.identity.pk
         session.save()
@@ -670,26 +669,26 @@ class RosterAccountTests(TestCase):
             "/admin/students/add",
             {
                 "name": "Nope",
-                "uid": "9000000006",
+                "uid": "9905974777",
                 "email": "nope@connect.hku.hk",
                 "group": "A",
             },
         )
         self.assertEqual(add.status_code, 302)
         self.assertIn("/admin/login", add["Location"])
-        self.assertFalse(Student.objects.filter(student_id="9000000006").exists())
+        self.assertFalse(Student.objects.filter(student_id="9905974777").exists())
         delete = self.client.post(f"/admin/students/{andy.pk}/delete")
         self.assertEqual(delete.status_code, 302)
         self.assertIn("/admin/login", delete["Location"])
-        self.assertTrue(Student.objects.filter(student_id="9000000002").exists())
+        self.assertTrue(Student.objects.filter(student_id="9905974000").exists())
 
 
 class StaffOpsTests(TestCase):
     def setUp(self):
         CourseStaff.objects.create(
-            uid="9000000003",
-            name="Demo Reviewer",
-            email="demo.reviewer@fixture.hku.hk",
+            uid="9905974054",
+            name="Morgan Example",
+            email="demo.faculty@connect.hku.hk",
             registered=True,
         )
 
@@ -704,7 +703,7 @@ class StaffOpsTests(TestCase):
         path = Path(__file__).resolve().parent.parent / "fixtures" / "students_test.csv"
         with path.open("rb") as handle:
             import_roster(parse_roster_file(handle), replace=True)
-        andy = Student.objects.get(student_id="9000000002")
+        andy = Student.objects.get(student_id="9905974000")
         self.assertEqual(andy.identity.assignments.count(), 2)
         self._staff()
         warned = self.client.post("/admin/assign-reviews", {"per_student": "1"})
@@ -722,7 +721,8 @@ class StaffOpsTests(TestCase):
     def test_staff_password_login(self):
         bad = self.client.post("/admin/login", {"password": "wrong"})
         self.assertContains(bad, "Wrong password")
-        ok = self.client.post("/admin/login", {"password": settings.STAFF_PASSWORD})
+        with self.settings(STAFF_PASSWORD="Synthetic-Legacy-Staff-2026"):
+            ok = self.client.post("/admin/login", {"password": "Synthetic-Legacy-Staff-2026"})
         self.assertEqual(ok.status_code, 302)
         self.assertTrue(ok["Location"].endswith("/admin/"))
 
@@ -741,10 +741,10 @@ class StaffOpsTests(TestCase):
     def test_import_requires_reviewer_id_and_password(self):
         from .roster import RosterError, parse_roster_file
 
-        raw = b"name,uid,group\nAndy,9000000002,A\n"
+        raw = b"name,uid,group\nAndy,9905974000,A\n"
         with self.assertRaises(RosterError):
             parse_roster_file(ContentFile(raw, name="bare.csv"))
-        missing_email = b"name,uid,email,group,reviewer_id,password\nAndy,9000000002,,A,R-AND1,AndyLab26\n"
+        missing_email = b"name,uid,email,group,reviewer_id,password\nAndy,9905974000,,A,R-AND1,AndyLab26\n"
         with self.assertRaises(RosterError) as caught:
             parse_roster_file(ContentFile(missing_email, name="no-email.csv"))
         self.assertIn("email", str(caught.exception))
@@ -760,17 +760,17 @@ class StaffOpsTests(TestCase):
             response = self.client.post("/admin/import", {"roster": handle})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "already in the database")
-        self.assertContains(response, "9000000002")
+        self.assertContains(response, "9905974000")
         skip = self.client.post("/admin/import/confirm", {"action": "skip"})
         self.assertEqual(skip.status_code, 302)
-        self.assertEqual(Student.objects.filter(student_id="9000000002").count(), 1)
+        self.assertEqual(Student.objects.filter(student_id="9905974000").count(), 1)
 
     def test_pdf_upload_reports_mismatch(self):
         from .roster import add_student
         from .pdf import write_simple_pdf
         import tempfile
 
-        add_student(name="Pat", uid="9000000005", email="pat@connect.hku.hk", group="12")
+        add_student(name="Pat", uid="9905974222", email="pat@connect.hku.hk", group="12")
         self._staff()
         with tempfile.TemporaryDirectory() as tmp:
             good = Path(tmp) / "12.pdf"
@@ -804,7 +804,7 @@ class StaffOpsTests(TestCase):
         from .roster import add_student
         import tempfile
 
-        add_student(name="Pat", uid="9000000005", email="pat@connect.hku.hk", group="12")
+        add_student(name="Pat", uid="9905974222", email="pat@connect.hku.hk", group="12")
         self._staff()
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "notes.pdf"
@@ -836,7 +836,7 @@ class StaffOpsTests(TestCase):
         path = Path(__file__).resolve().parent.parent / "fixtures" / "students_test.csv"
         with path.open("rb") as handle:
             import_roster(parse_roster_file(handle), replace=True)
-        andy = Student.objects.get(student_id="9000000002")
+        andy = Student.objects.get(student_id="9905974000")
         assignment = andy.identity.assignments.select_related("proposal__team").first()
         Review.objects.create(
             assignment=assignment,
@@ -870,7 +870,7 @@ class StaffOpsTests(TestCase):
         path = Path(__file__).resolve().parent.parent / "fixtures" / "students_test.csv"
         with path.open("rb") as handle:
             import_roster(parse_roster_file(handle), replace=True)
-        andy = Student.objects.get(student_id="9000000002")
+        andy = Student.objects.get(student_id="9905974000")
         assignment = andy.identity.assignments.first()
         event = get_or_create_proposal_event()
         self._staff()
@@ -928,11 +928,11 @@ class StaffOpsTests(TestCase):
     def test_issue_credentials_from_raw_csv(self):
         from .credentials_issue import issue_credentials, parse_source_roster
 
-        raw = b"student_number,name,group_name\n9000000009,\"EXAMPLE,Student\",1\n"
+        raw = b"student_number,name,group_name\n9906482761,\"DOE,Alex\",1\n"
         records = parse_source_roster(ContentFile(raw, name="groups.csv"))
         rows = issue_credentials(records)
         self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["uid"], "9000000009")
+        self.assertEqual(rows[0]["uid"], "9906482761")
         self.assertEqual(rows[0]["group"], "Group 1")
         self.assertTrue(rows[0]["reviewer_id"].startswith("R-"))
         self.assertTrue(rows[0]["password"])

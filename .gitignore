@@ -7,3 +7,15 @@ local_data/
 *.sqlite3
 media/
 var/
+private-exports/
+private_gallery_reports/
+materials/
+backups/
+*.sqlite3-*
+*.db
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+exports/

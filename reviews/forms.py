@@ -8,7 +8,7 @@ class StudentLoginForm(forms.Form):
         label="HKU UID or Reviewer ID",
         max_length=32,
         widget=forms.TextInput(
-            attrs={"autocomplete": "username", "placeholder": "9000000002 or R-AND1"}
+            attrs={"autocomplete": "username", "placeholder": "9905974000 or R-AND1"}
         ),
     )
     password = forms.CharField(
@@ -23,7 +23,7 @@ class StaffUidForm(forms.Form):
     uid = forms.CharField(
         label="Staff UID",
         max_length=32,
-        widget=forms.TextInput(attrs={"placeholder": "9000000003"}),
+        widget=forms.TextInput(attrs={"placeholder": "9905974054"}),
     )
     email = forms.EmailField(
         label="HKU email",
@@ -46,7 +46,7 @@ class AddStudentForm(forms.Form):
     uid = forms.CharField(
         label="HKU UID",
         max_length=32,
-        widget=forms.TextInput(attrs={"placeholder": "9000000002"}),
+        widget=forms.TextInput(attrs={"placeholder": "9905974000"}),
     )
     email = forms.EmailField(
         label="Email",

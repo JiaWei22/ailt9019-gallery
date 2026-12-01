@@ -7,7 +7,7 @@ def ensure_editable(project,values):
     config=EventConfig.objects.filter(event_id=project.event_id).first()
     if not config or not config.content_frozen:return
     changed=any(getattr(project,k)!=v for k,v in values.items() if k in CONTENT_FIELDS)
-    for field in ('project_url', 'repository_url'):
+    for field in ('project_url', 'report_url', 'repository_url'):
         if field in values:
             old=ProjectDetails.objects.filter(project=project).first()
             changed=changed or (getattr(old, field) if old else '')!=values[field]

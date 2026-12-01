@@ -32,7 +32,7 @@ class EventForm(forms.ModelForm):
             if value and not value.startswith('https://'):
                 self.add_error(name,'Use an HTTPS link, or leave blank until announced.')
         if data.get('opened'):
-            for name in ['review_start','review_end','vote_start','vote_end']:
+            for name in ['review_end','vote_end']:
                 if not data.get(name):self.add_error(name,'Set this time before opening reviews and voting.')
         if data.get('opened') and not data.get('confirmed'):
             self.add_error('confirmed','Confirm course rules before opening.')
@@ -97,6 +97,13 @@ class ProjectForm(forms.ModelForm):
         value=self.cleaned_data['project_url']
         if value and not value.startswith('https://'):raise forms.ValidationError('HTTPS required.')
         return value
+    def clean_report_url(self):
+        from .private_reports import is_local_preview_report
+        value = self.cleaned_data["report_url"]
+        if value and not value.startswith("https://") and not is_local_preview_report(value):
+            raise forms.ValidationError("HTTPS required.")
+        return value
+
     clean_repository_url = StudentProjectForm.clean_repository_url
     def clean(self):
         data = super().clean()

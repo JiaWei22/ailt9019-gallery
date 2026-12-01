@@ -76,7 +76,7 @@ def edit(req,kind,pk):
                 if ends:obj.deadline=max(ends)
             else:
                 from .content_policy import ensure_editable
-                candidate={k:form.cleaned_data[k] for k in ['title','description','short_description','project_url','repository_url']}
+                candidate={k:form.cleaned_data[k] for k in ['title','description','short_description','project_url','report_url','repository_url']}
                 candidate['demo_video']=video_id(form.cleaned_data['demo_youtube_url']) if form.cleaned_data['demo_youtube_url'] else ''
                 candidate['video']=video_id(form.cleaned_data['youtube_url']) if form.cleaned_data['youtube_url'] else ''
                 # Restore the saved title for comparison: the form title has not been persisted.
@@ -104,4 +104,11 @@ def edit(req,kind,pk):
 
 def audit(req):
     if not staff_identity(req):return HttpResponseForbidden()
-    return page(req,'audit',entries=Audit.objects.order_by('-pk')[:200])
+    from reviews.models import ReviewerIdentity
+    entries = list(Audit.objects.order_by('-pk')[:200])
+    names = {code: f'{name} · {group}' for code, name, group in
+             ReviewerIdentity.objects.filter(code__in={entry.actor for entry in entries})
+             .values_list('code', 'student__name', 'student__team__name') if name}
+    for entry in entries:
+        entry.actor_label = names.get(entry.actor, entry.actor)
+    return page(req,'audit',entries=entries)

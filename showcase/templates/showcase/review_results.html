@@ -1,0 +1,8 @@
+{% extends 'showcase/base.html' %}{% block content %}
+<h1>Review results</h1><p>{{ event.title }} · {{ rows|length }} saved reviews · {{ finished }} of {{ participants }} reviewers completed all three</p>
+<nav class="page-actions">{% if event.pk == 1 or event.pk == 2 or event.pk == 3 %}<a class="button" href="?event={{ event.pk }}&amp;view=projects">Project results</a>{% endif %}<a class="button" href="{% url 'showcase:export' %}?kind=reviews&amp;event={{ event.pk }}">Export reviews (CSV)</a><a class="button secondary" href="{% url 'showcase:export' %}?kind=progress&amp;event={{ event.pk }}">Export progress (CSV)</a><a href="{% url 'showcase:manage' %}?event={{ event.pk }}">Staff dashboard</a></nav>
+{% for review,project,code,scores,total,progress in rows %}<article class="card review-result">
+<h2>{{ project.team.name }} · {{ project.code }} · {{ project.title }}</h2><p>{{ review.assignment.reviewer.student.name|default:code }} · {{ review.assignment.reviewer.student.team.name }} · {% if progress %}{{ progress.completed }}/{{ progress.assigned }} completed{% endif %} · {{ review.submitted|date:"Y-m-d H:i" }} (Hong Kong)</p>
+<ul>{% for label,value,maximum in scores %}<li>{{ label }}: {{ value }}/{{ maximum }}</li>{% endfor %}</ul><p><strong>Total: {{ total }}/10</strong></p>
+{% include "showcase/review_timing.html" with timed_review=review %}<h3>One specific strength</h3>{{ review.strength|linebreaks }}<h3>One actionable improvement</h3>{{ review.improvement|linebreaks }}
+</article>{% empty %}<p>No reviews have been submitted for this activity.</p>{% endfor %}{% endblock %}

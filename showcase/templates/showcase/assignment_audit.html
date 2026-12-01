@@ -1,0 +1,5 @@
+{% extends 'showcase/base.html' %}{% block content %}
+<h1>Cross-team review assignments</h1>
+<p>{{ rows|length }} participants · {{ failures }} exceptions</p>
+<div class="admin-table"><table><thead><tr><th>Student name</th><th>Home group</th><th>Assigned projects</th><th>Check</th></tr></thead>
+<tbody>{% for name,group,projects,ok in rows %}<tr class="assignment-record"><td>{{ name }}</td><td>{{ group }}</td><td>{% for p in projects %}<span data-number="{{ p.number }}" data-team="{{ p.team.name }}">{{ p.team.name }} · {{ p.title }} ({{ p.code }})</span>{% if not forloop.last %}<br>{% endif %}{% endfor %}</td><td>{% if ok %}3 external projects{% else %}Check assignment{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

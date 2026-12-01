@@ -1,0 +1,18 @@
+name: Reproduce Gallery
+on: [push, pull_request]
+jobs:
+  synthetic-workflows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-rehearsal.txt
+      - run: python -m pip install -r requirements-rehearsal.txt
+      - run: python run_demo.py --seed-only
+      - run: python verify_simplified_journey.py
+      - run: python verify_account_switching.py
+      - run: python verify_current_release.py
+      - run: python -m django test reviews --settings=config.settings

@@ -1,10 +1,10 @@
 # AILT9019 Gallery
 
-Reproducible local snapshot of the course website, virtual exhibition, peer review, voting, and Staff workspace. The seed includes 50 fictional projects with fixed codes A01–E50, public sample videos, and three assigned reviews per demo student.
+Reproducible snapshot updated from the production application on **1 December 2026**. Includes the course website, 2.5D exhibition, rubric v4, five-project ballots, late-review timestamps and history, and Staff project results with Excel export. Local fixtures use 50 fictional projects (A01–E50), public sample videos, and three external review assignments per demo student.
 
 ## Run from a clean clone
 
-Requires Python 3.11+.
+Requires Python 3.11+; verified with Python 3.12 and pinned dependencies.
 
 ```sh
 git clone https://github.com/JiaWei22/ailt9019-gallery.git
@@ -20,7 +20,7 @@ Open the [course homepage](http://127.0.0.1:8084/review-system/w13/course/). Use
 | Role | Sign-in page | Demo account | Demo password |
 | --- | --- | --- | --- |
 | Student | [/review-system/w13/login/](http://127.0.0.1:8084/review-system/w13/login/) | 123456 | 123456 |
-| Staff | [/review-system/w13/manage/](http://127.0.0.1:8084/review-system/w13/manage/) | 654321 | 654321 |
+| Staff | [/review-system/w13/manage/](http://127.0.0.1:8084/review-system/w13/manage/) | 654321 | Demo-Staff-2026 |
 
 Each run creates a separate SQLite database in `local_data/` and applies all migrations. `python run_demo.py --seed-only` prepares a database without starting the server. The sample data is generated from `demo/projects.json`. YouTube playback and thumbnails require internet access and depend on YouTube availability.
 
@@ -30,6 +30,12 @@ To check the student and Staff workflows on independent fixtures:
 mkdir -p local_data
 python verify_simplified_journey.py
 python verify_account_switching.py
+python verify_current_release.py
+python -m django test reviews --settings=config.settings
 ```
 
-The demo binds to loopback and ignores activity date windows for testing. Use separate production settings, credentials, and course data for deployment. The repository contains source and synthetic fixtures. Local databases, active sessions, and course submissions are outside the snapshot.
+These credentials are local demo accounts only. The default demo binds to loopback and ignores schedule limits. Run `python run_demo.py --late-window` to enforce a simulated original and extended Review deadline and test late submissions. Static assets are served locally with `DEBUG=False`.
+
+Staff project results: [/review-system/w13/manage/review-results/?event=1&view=projects](http://127.0.0.1:8084/review-system/w13/manage/review-results/?event=1&view=projects). The page exports scores, comments and history to Excel. Project peer scores remain separate from the reviewer's participation grade.
+
+See [REUSE.md](docs/REUSE.md) for the source map, production configuration, migration preconditions and continuation workflow. The old W5 application remains in `reviews/`, with synthetic regression fixtures. No real student roster, course submission, review, vote, database, credential or session is included. Production data must be restored separately from an authorized private backup.

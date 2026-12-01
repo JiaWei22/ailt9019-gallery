@@ -700,8 +700,8 @@ def template_csv_bytes() -> bytes:
     writer.writerow(
         [
             "Andy",
-            "9000000002",
-            "demo.reviewer@fixture.hku.hk",
+            "9905974000",
+            "demo.faculty@connect.hku.hk",
             "A",
             "",
             "B;C",

@@ -1,5 +1,5 @@
 {% extends 'showcase/base.html' %}{% block content %}
-<h1>My team project</h1><ol class="student-steps" aria-label="Submission steps"><li>1 · Add project details</li><li>2 · Add both video links</li><li>3 · Publish & keep receipt</li></ol><p>Your team: <strong>{{ who.student.team.name }}</strong> · Reviewer ID: {{ who.code }}</p>
+<h1>My team project</h1><ol class="student-steps" aria-label="Submission steps"><li>1 · Add project details</li><li>2 · Add both video links</li><li>3 · Publish & keep receipt</li></ol><p>Your team: <strong>{{ who.student.team.name }}</strong> · Student: {{ who.student.name|default:who.code }}</p>
 
 <details class="student-help"><summary>Team submission rules</summary><p>Each team submits one project per event. Any eligible team member can edit it before the deadline. Submitting publishes it immediately; no administrator approval is required.</p></details>
 {% if not demo_ignore_schedule %}<p><strong>Submission deadline (Hong Kong): {{ config.submission_deadline|date:"Y-m-d H:i:s"|default:"Not configured" }}</strong></p>{% endif %}

@@ -2,7 +2,9 @@ from django.shortcuts import render
 from django.views.decorators.http import require_GET
 @require_GET
 def home(request):
-    return render(request, 'showcase/course_home.html')
+    from .models import Event, EventConfig
+    config = EventConfig.objects.filter(event=Event.objects.first()).first()
+    return render(request, 'showcase/course_home.html', {'config': config})
 
 from pathlib import Path
 from django.http import FileResponse, Http404

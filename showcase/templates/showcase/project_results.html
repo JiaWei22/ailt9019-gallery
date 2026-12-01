@@ -1,0 +1,14 @@
+{% extends 'showcase/base.html' %}{% block content %}
+<h1>Project results</h1>
+<p>{{ event.title }} · {{ groups|length }} projects</p>
+<nav class="page-actions"><a class="button" href="?event={{ event.pk }}&amp;view=projects&amp;format=xlsx">Export Excel (.xlsx)</a><a href="?event={{ event.pk }}">Individual reviews</a></nav>
+<p>Mean scores use counted reviews. Vote totals update until voting closes.</p>
+<div class="card" style="overflow-x:auto"><table style="width:100%;text-align:left;border-spacing:0 .8rem">
+<thead><tr><th scope="col">Group / project</th><th scope="col">Reviews counted</th><th scope="col">Mean / 10</th><th scope="col">Votes</th></tr></thead>
+<tbody>{% for g in groups %}<tr><td><strong>{{ g.team }}</strong><br>{{ g.project.code }} · {{ g.project.title }}
+{% if g.reviews %}<details><summary>View feedback ({{ g.reviews|length }})</summary>
+{% for item in g.reviews %}<section><h3>{{ item.name }} · {{ item.home_group }} · {{ item.total }}/10{% if not item.counted %} · Excluded from mean{% endif %}</h3>
+{% include "showcase/review_timing.html" with timed_review=item.review %}<strong>One specific strength</strong>{{ item.review.strength|linebreaks }}
+<strong>One actionable improvement</strong>{{ item.review.improvement|linebreaks }}</section>{% endfor %}</details>{% endif %}</td>
+<td>{{ g.count }}</td><td>{{ g.average|floatformat:2|default:"—" }}</td><td>{{ g.votes }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

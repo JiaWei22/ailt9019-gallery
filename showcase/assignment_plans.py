@@ -15,7 +15,7 @@ def eligible(event,identity):
     return participants(event).filter(pk=identity.pk).exists()
 
 def build(event,seed):
-    people=list(participants(event));projects=list(Project.objects.filter(event=event,published=True).order_by('pk'))
+    people=list(participants(event).select_related('student__team'));projects=list(Project.objects.filter(event=event,published=True).select_related('team').order_by('pk'))
     existing=list(Assignment.objects.filter(project__event=event).order_by('pk').values_list('reviewer_id','project_id','active'))
     state={'people':[(p.pk,p.student.team_id) for p in people],
            'projects':[(p.pk,p.team_id) for p in projects],'existing':existing}
@@ -31,17 +31,17 @@ def build(event,seed):
     added=[];rows=[];errors=[]
     for person in people:
         old=assigned.get(person.pk,set());needed=max(0,3-len(old))
-        if len(old)>3:errors.append(f'{person.code}: already has more than three tasks; no tasks will be removed.')
+        if len(old)>3:errors.append(f'{person.student.name or person.code} ({person.student.team.name}): already has more than three tasks; no tasks will be removed.')
         candidates=[p for p in projects if p.team_id!=person.student.team_id and p.pk not in history.get(person.pk,set())]
         if len(candidates)<needed:
-            errors.append(f'{person.code}: needs {needed} additional tasks but only {len(candidates)} eligible published projects.')
+            errors.append(f'{person.student.name or person.code} ({person.student.team.name}): needs {needed} additional tasks but only {len(candidates)} eligible published projects.')
             continue
         rng.shuffle(candidates);candidates.sort(key=lambda p:load[p.pk])
         chosen=candidates[:needed]
         for p in chosen:added.append([person.pk,p.pk]);load[p.pk]+=1
-        rows.append({'code':person.code,'existing':len(old),'new':[p.pk for p in chosen],'new_codes':[p.code for p in chosen]})
+        rows.append({'code':person.code,'name':person.student.name or person.code,'group':person.student.team.name,'existing':len(old),'new':[p.pk for p in chosen],'new_codes':[p.code for p in chosen],'new_groups':[p.team.name for p in chosen]})
     if not people:errors.append('No eligible participants.')
-    return {'fingerprint':fingerprint,'added':added,'rows':rows,'loads':[{'project':p.pk,'code':p.code,'title':p.title,'count':load[p.pk]} for p in projects],'errors':errors,'seed':seed}
+    return {'fingerprint':fingerprint,'added':added,'rows':rows,'loads':[{'project':p.pk,'code':p.code,'title':p.title,'group':p.team.name,'count':load[p.pk]} for p in projects],'errors':errors,'seed':seed}
 
 def preview(event):
     plan=build(event,secrets.randbits(64))

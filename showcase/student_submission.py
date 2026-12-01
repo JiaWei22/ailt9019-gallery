@@ -1,5 +1,10 @@
 """Team-scoped direct publication. All writes are confined to showcase tables."""
 import uuid
+import re
+from pathlib import Path
+from django.conf import settings
+from django.http import FileResponse
+from django.views.decorators.cache import never_cache
 from django.core import signing
 from django.db import transaction, OperationalError
 from django.db.models import F
@@ -43,4 +48,30 @@ def my_project(req):
 
     config = EventConfig.objects.filter(event=event).first()
     project = Project.objects.filter(event=event, team_id=person.student.team_id).first()
-    return page(req, "moodle_submission", event=event, config=config, project=project)
+    package = own_submission_path(event, person)
+    return page(req, "moodle_submission", event=event, config=config, project=project,
+                submission_record_known=package is not None,
+                has_team_package=package is not None and package.is_file())
+
+
+def own_submission_path(event, person):
+    root = getattr(settings, 'W13_TEAM_PACKAGE_DIR', None)
+    if not root or not event or event.pk != getattr(settings, 'W13_TEAM_PACKAGE_EVENT', None):
+        return None
+    if not eligible(event, person):
+        return None
+    group = re.fullmatch(r'Group ([1-9][0-9]*)', person.student.team.name)
+    return Path(root) / f'group-{group[1]}.zip' if group else None
+
+
+@never_cache
+@require_http_methods(['GET', 'HEAD'])
+def my_package(req):
+    person = identity(req)
+    if not person:
+        return redirect('showcase:login')
+    package = own_submission_path(event_for(req), person)
+    if not package or not package.is_file():
+        raise Http404
+    return FileResponse(package.open('rb'), as_attachment=True, filename=package.name,
+                        content_type='application/zip')
